@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIB1 High CarPlay - wireless CarPlay for VW / Škoda MIB1 High</title>
+<meta name="description" content="Wireless Apple CarPlay on VW Discover Pro and Škoda Columbus (MIB1 High) with a Carlinkit CPC200-CCPA dongle. Runs from the SD card - card out = stock car. Free and open source.">
+<meta property="og:title" content="MIB1 High CarPlay">
+<meta property="og:description" content="Wireless Apple CarPlay on VW / Škoda MIB1 High head units. Runs from the SD card - card out = stock car.">
+<meta property="og:image" content="images/carplay.jpg">
+<meta name="theme-color" content="#0b1017">
+<link rel="icon" href="logo-dark.svg" type="image/svg+xml">
+<style>
+:root {
+  --bg: #0b1017; --bg2: #111925; --card: #151f2d; --line: #223044;
+  --text: #e8edf2; --muted: #93a2b5; --accent: #2fd0c0; --accent2: #5aa9ff;
+  --ok: #3ddc84; --warn: #ffc857; --radius: 18px;
+  --shadow: 0 20px 60px rgba(0, 0, 0, .45);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+img { max-width: 100%; height: auto; display: block; }
+.wrap { width: min(1120px, 92vw); margin: 0 auto; }
+code { background: #0f1722; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: .88em; word-break: break-all; }
+
+/* nav */
+nav { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px); background: rgba(11, 16, 23, .72); border-bottom: 1px solid rgba(34, 48, 68, .6); }
+nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); letter-spacing: .2px; }
+.brand img { width: 30px; height: 30px; }
+.brand:hover { text-decoration: none; }
+nav ul { display: flex; gap: 26px; list-style: none; margin: 0; padding: 0; }
+nav ul a { color: var(--muted); font-size: 15px; }
+nav ul a:hover { color: var(--text); text-decoration: none; }
+@media (max-width: 760px) { nav ul { display: none; } }
+
+/* hero */
+.hero { position: relative; overflow: hidden; padding: 84px 0 40px; }
+.hero::before {
+  content: ""; position: absolute; inset: -40% -20% auto; height: 120%;
+  background: radial-gradient(closest-side, rgba(47, 208, 192, .20), transparent 70%),
+              radial-gradient(closest-side at 80% 30%, rgba(90, 169, 255, .16), transparent 70%);
+  pointer-events: none;
+}
+.hero .wrap { position: relative; text-align: center; }
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 14px; background: rgba(21, 31, 45, .6); }
+.pill b { color: var(--ok); font-weight: 600; }
+h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.08; margin: 22px 0 16px; letter-spacing: -1.2px; }
+h1 .grad { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lead { font-size: clamp(18px, 2.2vw, 21px); color: var(--muted); max-width: 720px; margin: 0 auto 34px; }
+.cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 26px; border-radius: 14px; font-weight: 650; font-size: 17px; transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
+.btn:hover { text-decoration: none; transform: translateY(-2px); }
+.btn svg { width: 20px; height: 20px; }
+.btn-primary { background: linear-gradient(135deg, var(--accent), #27a8d8); color: #04141a; box-shadow: 0 10px 30px rgba(47, 208, 192, .35); }
+.btn-primary:hover { box-shadow: 0 14px 38px rgba(47, 208, 192, .5); }
+.btn-ghost { border: 1px solid var(--line); color: var(--text); background: rgba(21, 31, 45, .6); }
+.btn-ghost:hover { background: var(--card); }
+.meta { margin-top: 14px; color: var(--muted); font-size: 14px; }
+.shot { margin: 56px auto 0; max-width: 980px; border-radius: 22px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--line); }
+
+/* sections */
+section { padding: 84px 0; }
+section.alt { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.kicker { color: var(--accent); font-weight: 700; font-size: 14px; letter-spacing: 1.6px; text-transform: uppercase; }
+h2 { font-size: clamp(28px, 4vw, 40px); margin: 8px 0 14px; letter-spacing: -.6px; line-height: 1.15; }
+.sub { color: var(--muted); max-width: 680px; margin: 0 0 40px; }
+
+.grid { display: grid; gap: 20px; }
+.g3 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+@media (max-width: 420px) { .g3 { grid-template-columns: 1fr; } }
+.g4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+.card h3 { margin: 14px 0 6px; font-size: 19px; }
+.card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+.ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: rgba(47, 208, 192, .12); color: var(--accent); }
+.ico svg { width: 24px; height: 24px; }
+
+/* need */
+.need { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; align-items: center; }
+@media (max-width: 860px) { .need { grid-template-columns: 1fr; } }
+.checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.checklist li { display: flex; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+.checklist li b { display: block; }
+.checklist li span { color: var(--muted); font-size: 15px; }
+.tick { flex: none; width: 26px; height: 26px; border-radius: 50%; background: rgba(61, 220, 132, .15); color: var(--ok); display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+.dongle { background: #fff; border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); max-width: 380px; margin: 0 auto; }
+.dongle-cap { text-align: center; color: var(--muted); font-size: 14px; margin-top: 12px; }
+
+/* steps */
+.steps { display: grid; gap: 26px; counter-reset: s; }
+.step { display: grid; grid-template-columns: 1fr 1.25fr; gap: 30px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 28px; }
+.step:nth-child(even) { grid-template-columns: 1.25fr 1fr; }
+.step:nth-child(even) .txt { order: 2; }
+@media (max-width: 860px) { .step, .step:nth-child(even) { grid-template-columns: 1fr; } .step:nth-child(even) .txt { order: 0; } }
+.num { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; color: #04141a; background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+.step h3 { font-size: 22px; margin: 14px 0 8px; }
+.step p, .step li { color: var(--muted); }
+.step ul { margin: 8px 0 0; padding-left: 20px; }
+.step b { color: var(--text); }
+.screen { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 12px 36px rgba(0, 0, 0, .4); cursor: zoom-in; background: #000; }
+.screen + .screen { margin-top: 14px; }
+.note { margin-top: 14px; padding: 14px 16px; border-radius: 12px; background: rgba(255, 200, 87, .08); border: 1px solid rgba(255, 200, 87, .3); color: #f3dca3; font-size: 15px; }
+.note b { color: var(--warn); }
+
+.cardtree { background: #0f1722; border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; }
+.tree-title { font-family: system-ui, sans-serif; color: var(--muted); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
+.tree { padding: 7px 0; border-bottom: 1px dashed var(--line); overflow-wrap: anywhere; }
+.tree .f { width: 18px; height: 18px; vertical-align: -3px; margin-right: 10px; color: var(--muted); }
+.tree .f.d { color: var(--accent); }
+
+/* compat */
+table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+th, td { text-align: left; padding: 16px 20px; border-bottom: 1px solid var(--line); font-size: 15.5px; }
+th { color: var(--muted); font-weight: 600; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; background: #121b27; }
+tr:last-child td { border-bottom: 0; }
+.tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 650; white-space: nowrap; }
+.t-ok { background: rgba(61, 220, 132, .15); color: var(--ok); }
+.t-warn { background: rgba(255, 200, 87, .14); color: var(--warn); }
+.t-no { background: rgba(147, 162, 181, .14); color: var(--muted); }
+.scroll { overflow-x: auto; }
+
+/* faq */
+details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; }
+details + details { margin-top: 12px; }
+summary { cursor: pointer; font-weight: 650; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--accent); font-size: 22px; line-height: 1; }
+details[open] summary::after { content: "−"; }
+details p { color: var(--muted); margin: 12px 0 0; }
+
+/* download band */
+.band { text-align: center; background: linear-gradient(135deg, rgba(47, 208, 192, .14), rgba(90, 169, 255, .12)); border: 1px solid var(--line); border-radius: 26px; padding: 56px 24px; }
+.band h2 { margin-top: 0; }
+
+footer { padding: 46px 0 60px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+footer .wrap { display: grid; gap: 10px; }
+footer a { color: var(--muted); text-decoration: underline; }
+
+/* lightbox */
+#lb { position: fixed; inset: 0; background: rgba(4, 8, 12, .92); display: none; place-items: center; z-index: 50; cursor: zoom-out; padding: 4vw; }
+#lb.on { display: grid; }
+#lb img { max-height: 90vh; border-radius: 12px; box-shadow: var(--shadow); }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="logo-dark.svg" alt="">MIB1 High CarPlay</a>
+    <ul>
+      <li><a href="#need">What you need</a></li>
+      <li><a href="#install">Install</a></li>
+      <li><a href="#compat">Compatibility</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="https://github.com/Gadzhovski/mib1-high-carplay-androidauto">GitHub</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <span class="pill"><b>●</b> Free &amp; open source · runs from the SD card</span>
+    <h1>Wireless <span class="grad">CarPlay</span><br>for your MIB1 High</h1>
+    <p class="lead">Native wireless Apple CarPlay on the VW Discover Pro and Škoda Columbus, with a Carlinkit CPC200-CCPA dongle. Full screen, car audio, touch, knob and steering-wheel buttons. <strong>Card out = the car is completely stock.</strong></p>
+    <div class="cta">
+      <a class="btn btn-primary dl" href="https://github.com/Gadzhovski/mib1-high-carplay-androidauto/releases/latest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+        Download <span class="ver">v0.3.0</span>
+      </a>
+      <a class="btn btn-ghost" href="#install">How to install</a>
+    </div>
+    <p class="meta"><span class="dlmeta">SD-card zip · about 1.5 MB</span> · <a href="https://github.com/Gadzhovski/mib1-high-carplay-androidauto/releases">all versions</a></p>
+    <div class="shot"><img src="images/carplay.jpg" alt="Wireless CarPlay home screen on the 8-inch screen of a VW Golf 7 with MIB1 High" width="1540" height="715"></div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="kicker">Feels built in</div>
+    <h2>CarPlay, like one of the car's own functions</h2>
+    <p class="sub">It runs on the head unit itself - no Raspberry Pi, no extra box, no cables to the screen.</p>
+    <div class="grid g3">
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><h3>Full screen, hardware video</h3><p>The picture is decoded by the unit's own video chip - smooth maps, full 8" screen.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></div><h3>Sound through the car</h3><p>Volume knob, radio comes back after a song, navigation voice over the radio.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Touch, knob &amp; wheel buttons</h3><p>Touch screen, rotary knob, steering-wheel keys and the voice button (Siri) all work.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h4M14 12h3"/></svg></div><h3>Instrument cluster</h3><p>Song titles and callers show between the dials.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></div><h3>CarPlay tile in MENU</h3><p>Open the phone screen any time; the rear camera always comes first.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Safe and reversible</h3><p>One start file is changed, only on known software. Remove puts the original back.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="need">
+  <div class="wrap need">
+    <div>
+      <div class="kicker">Before you start</div>
+      <h2>What you need</h2>
+      <ul class="checklist">
+        <li><div class="tick">✓</div><div><b>MIB1 High head unit</b><span>VW Discover Pro or Škoda Columbus (8" screen, SD slots behind a flap).</span></div></li>
+        <li><div class="tick">✓</div><div><b>Carlinkit CPC200-CCPA dongle</b><span>In the car's USB port. Leave its firmware as it is - don't update it.</span></div></li>
+        <li><div class="tick">✓</div><div><b>An iPhone with wireless CarPlay</b><span>Android Auto is built in too, but not yet tested with a real phone.</span></div></li>
+        <li><div class="tick">✓</div><div><b>An SD card, FAT32, from 1 GB</b><span>Empty, with nothing else on it.</span></div></li>
+        <li><div class="tick">✓</div><div><b>The unit opened once with <a href="https://github.com/Mr-MIBonk/M.I.B._More-Incredible-Bash">M.I.B.</a></b><span>A one-time step that adds the SD-card menu link. Already have it? You're set.</span></div></li>
+      </ul>
+    </div>
+    <div>
+      <div class="dongle"><img src="images/dongle_cpc200_ccpa.jpg" alt="The Carlinkit CPC200-CCPA dongle: a small black box with a USB plug on a short cable" width="540" height="521"></div>
+      <p class="dongle-cap">Look for <b>Model: CPC200-CCPA</b> on top.</p>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <div class="kicker">About 5 minutes</div>
+    <h2>Install in four steps</h2>
+    <p class="sub">Keep the engine running (or a charger connected) the whole time. Every step can be undone.</p>
+    <div class="steps">
+
+      <div class="step">
+        <div class="txt">
+          <div class="num">1</div>
+          <h3>Prepare the SD card</h3>
+          <p>Download the zip, unzip it onto the <b>empty FAT32 card</b> and keep the folders exactly as they are. The card's top level must look like the picture.</p>
+          <p>Not inside another folder: if you see <code>MIB1_HIGH_CarPlay_AndroidAuto-v0.3.0/</code> on the card, move its contents one level up.</p>
+          <p>Card into slot <b>SD1</b>, dongle into the USB port. Pair your iPhone with the dongle once (Bluetooth <b>AutoKit-…</b>).</p>
+        </div>
+        <div class="cardtree">
+          <div class="tree-title">Your SD card</div>
+          <div class="tree"><svg class="f" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg> START_HERE.txt</div>
+          <div class="tree"><svg class="f" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg> LICENSE.txt</div>
+          <div class="tree"><svg class="f d" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> esd/</div>
+          <div class="tree"><svg class="f d" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> MIB1_HIGH_CarPlay_AndroidAuto/</div>
+          <div class="tree"><svg class="f d" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> mibcarplay/</div>
+          <a class="btn btn-primary dl" style="margin-top:20px" href="https://github.com/Gadzhovski/mib1-high-carplay-androidauto/releases/latest">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+            Download <span class="ver">v0.3.0</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="txt">
+          <div class="num">2</div>
+          <h3>Open the green menu</h3>
+          <p>Hold <b>MENU</b> for about 10 seconds until the green menu opens. <b>Wait about 5 seconds</b>, then open <b>mib1_high_carplay_androidauto</b>.</p>
+          <div class="note"><b>Jumped back to the first page?</b> That's the car's green menu: it finishes loading a few seconds after opening and always returns to its first page once. Just open our entry again.</div>
+        </div>
+        <div><img class="screen" src="images/green_menu_1_car.png" alt="The car's green menu with the mib1_high_carplay_androidauto entry selected" width="1280" height="640"></div>
+      </div>
+
+      <div class="step">
+        <div class="txt">
+          <div class="num">3</div>
+          <h3>Run the Compatibility check</h3>
+          <p>Press <b>Compatibility check</b>. It only reads and changes nothing (about 10 seconds).</p>
+          <ul>
+            <li><b>COMPATIBLE</b> - go on.</li>
+            <li><b>PROBABLY COMPATIBLE</b> - checked but not yet driven; you may go on.</li>
+            <li><b>NOT SUPPORTED</b> - stop here, nothing was changed.</li>
+          </ul>
+        </div>
+        <div><img class="screen" src="images/green_menu_2_launcher.png" alt="Our menu: Status, Compatibility check and the sub-pages" width="1280" height="640"><img class="screen" src="images/green_menu_3_check.png" alt="Compatibility check result: COMPATIBLE" width="1280" height="640"></div>
+      </div>
+
+      <div class="step">
+        <div class="txt">
+          <div class="num">4</div>
+          <h3>Install and restart</h3>
+          <p>Open <b>phone_install</b> → <b>Install</b>. Wait for <b>DONE</b> - don't press Back or pull the card while it runs.</p>
+          <p>Then <b>restart the unit</b>: hold the power knob for about 10 seconds. Unlock your phone - <b>CarPlay appears about half a minute after the car's screen</b>, and from now on at every start.</p>
+        </div>
+        <div><img class="screen" src="images/green_menu_4_install.png" alt="The phone_install page with Install selected" width="1280" height="640"><img class="screen" src="images/green_menu_5_installed.png" alt="Install finished: DONE - restart the unit" width="1280" height="640"></div>
+      </div>
+
+      <div class="step">
+        <div class="txt">
+          <div class="num">↺</div>
+          <h3>Undo any time</h3>
+          <ul>
+            <li><b>For a while:</b> take the card out - the car is stock.</li>
+            <li><b>Pause:</b> phone_install → Pause - starts stock, stays installed.</li>
+            <li><b>Completely:</b> phone_install → <b>Remove</b>, wait for DONE, restart. The unit's own original start file is back.</li>
+          </ul>
+          <p>Updating to a new version: copy the new files over the old ones, then <b>Install</b> again and restart.</p>
+        </div>
+        <div><img class="screen" src="images/green_menu_6_remove.png" alt="The phone_install page with Remove selected" width="1280" height="640"><img class="screen" src="images/green_menu_7_removed.png" alt="Remove finished: the unit is exactly as before" width="1280" height="640"></div>
+      </div>
+
+    </div>
+    <p class="meta" style="margin-top:22px">The menu pictures are drawn from the exact menu file and the exact text the entries print. Your car's first green-menu page may list other entries. Full guide: <a href="https://github.com/Gadzhovski/mib1-high-carplay-androidauto/blob/main/docs/INSTALL.md">INSTALL.md</a> · everyday use: <a href="https://github.com/Gadzhovski/mib1-high-carplay-androidauto/blob/main/docs/USING.md">USING.md</a></p>
+  </div>
+</section>
+
+<section class="alt" id="compat">
+  <div class="wrap">
+    <div class="kicker">Checked by fingerprint</div>
+    <h2>Compatibility</h2>
+    <p class="sub">Install only changes a unit whose start file it recognises. Anything else is refused and nothing is changed - the Compatibility check tells you which case yours is.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Software (train)</th><th>Screen software</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>MHIG_EU_VW_S1054 (MU 0290)</td><td>H15.17.601</td><td><span class="tag t-ok">Driven daily</span></td></tr>
+          <tr><td>MHIG_EU_VW_K1540 (MU 0388)</td><td>H15.17.1519</td><td><span class="tag t-warn">Checked, not yet driven</span></td></tr>
+          <tr><td>Other VW / Škoda MIB1 High</td><td>-</td><td><span class="tag t-no">Not known yet - help add it</span></td></tr>
+          <tr><td>MIB1 Standard, Discover Media, MIB2, MIB3</td><td>-</td><td><span class="tag t-no">Not supported</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="kicker">Questions</div>
+    <h2>FAQ</h2>
+    <details><summary>Is it safe? Can I undo it?</summary><p>The only change on the unit is one start file of the screen software, made from the unit's own file and checked by fingerprint; the original is kept. If the screen software does not come up twice in a row, the next starts are stock until you install again. Remove puts the original back. Holding the power knob ~10 s always restarts the unit. Use at your own risk.</p></details>
+    <details><summary>Do I need a Raspberry Pi or special cables?</summary><p>No. Only the SD card and the Carlinkit CPC200-CCPA dongle in the car's USB port.</p></details>
+    <details><summary>Why do I need M.I.B. first?</summary><p>A stock unit won't run anything from an SD card. M.I.B. opens it once and adds the menu link. After that, only this card is needed.</p></details>
+    <details><summary>Does Android Auto work?</summary><p>It is built in and tested on the computer, but nobody has tried it with a real Android phone in a car yet. Reports are very welcome.</p></details>
+    <details><summary>What happens after a head-unit software update?</summary><p>The update replaces the changed start file, so the unit is stock again. Run the Compatibility check: if the new version is known, install again.</p></details>
+    <details><summary>Something is wrong or my unit is not supported</summary><p>Green menu → phone_diagnostics → <b>Collect diagnostics</b>. Then open an <a href="https://github.com/Gadzhovski/mib1-high-carplay-androidauto/issues/new/choose">issue on GitHub</a> and attach <code>check_report.txt</code> and the <code>diagnostics/</code> folder from the card. They may contain your phone's name - look before you send.</p></details>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="band">
+      <h2>Ready to try it?</h2>
+      <p class="sub" style="margin:0 auto 28px">Free, open source, and the car is stock again the moment you take the card out.</p>
+      <div class="cta">
+        <a class="btn btn-primary dl" href="https://github.com/Gadzhovski/mib1-high-carplay-androidauto/releases/latest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+          Download <span class="ver">v0.3.0</span>
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/Gadzhovski/mib1-high-carplay-androidauto">View on GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>Free software under the <a href="https://github.com/Gadzhovski/mib1-high-carplay-androidauto/blob/main/LICENSE">GNU GPL v3.0</a>. No warranty - use at your own risk.</div>
+    <div>CarPlay is a trademark of Apple Inc., Android Auto of Google LLC. Volkswagen, Discover Pro, Škoda, Columbus and MIB are trademarks of Volkswagen AG and Škoda Auto; Carlinkit of its owner. This project is not affiliated with or endorsed by any of them.</div>
+  </div>
+</footer>
+
+<div id="lb" role="dialog" aria-label="Enlarged picture"><img alt=""></div>
+
+<script>
+// Download buttons: the newest release's zip, straight from GitHub (the
+// links above open the release page if this does not work).
+fetch("https://api.github.com/repos/Gadzhovski/mib1-high-carplay-androidauto/releases/latest")
+  .then(function (r) { return r.ok ? r.json() : null; })
+  .then(function (rel) {
+    if (!rel) return;
+    var zip = (rel.assets || []).filter(function (a) { return /\.zip$/i.test(a.name); })[0];
+    if (!zip) return;
+    document.querySelectorAll("a.dl").forEach(function (a) { a.href = zip.browser_download_url; });
+    document.querySelectorAll(".ver").forEach(function (s) { s.textContent = rel.tag_name; });
+    var mb = (zip.size / 1048576).toFixed(1);
+    document.querySelectorAll(".dlmeta").forEach(function (s) { s.textContent = "SD-card zip · " + mb + " MB · " + rel.tag_name; });
+  })
+  .catch(function () {});
+
+// Click a screenshot to enlarge it.
+var lb = document.getElementById("lb"), lbi = lb.querySelector("img");
+document.querySelectorAll("img.screen").forEach(function (im) {
+  im.addEventListener("click", function () { lbi.src = im.src; lbi.alt = im.alt; lb.classList.add("on"); });
+});
+lb.addEventListener("click", function () { lb.classList.remove("on"); });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") lb.classList.remove("on"); });
+</script>
+</body>
+</html>
