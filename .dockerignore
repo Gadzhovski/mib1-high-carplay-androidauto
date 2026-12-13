@@ -1,0 +1,4 @@
+# Dockerfile.dev takes nothing from this folder (its inputs are pinned
+# downloads, see the Makefile's dev-image); the repository is mounted when the
+# container runs. So nothing here is sent to Docker when it is built.
+*

@@ -1,0 +1,21 @@
+# known_firmwares.txt - made by tools/mib/hook/make_known.py (do not edit)
+# Fingerprints (SHA-1) of the firmware files our tool recognises; mibpatch has
+# them built in. Install patches only a start file listed here as original and
+# checks the result against the patched fingerprint. No Volkswagen file is
+# shipped: only these numbers.
+#   firmware <name> <train> <HMI version> <driven|checked>
+#   <file> <original|patched|older> <name> <sha1>
+firmware S1054 MHIG_EU_VW_S1054 H15.17.601 driven
+lsd.sh original S1054 be589b1455711a93e173dbe88986456844b16e3f
+lsd.sh patched S1054 432ae8769742daf9041a48195aa2f88f08cfee20
+bundles.properties original S1054 55cad7d066628a4bc811c10b0efd7ef740fc6183
+bundles.properties patched S1054 ec8a0bc6b844170867490d39f811a3af265e2cbf
+lsd.jxe original S1054 f5b282afb60d49bc39d8bcb7e8e08eb316190675
+firmware K1540 MHIG_EU_VW_K1540 H15.17.1519 checked
+lsd.sh original K1540 3dbfbb166c0f4c1a6df4f8ac9dc7ee2f15aaf1b0
+lsd.sh patched K1540 0951c2343d37b5263aa29c698fe15da1ccdd1031
+bundles.properties original K1540 55cad7d066628a4bc811c10b0efd7ef740fc6183
+bundles.properties patched K1540 ec8a0bc6b844170867490d39f811a3af265e2cbf
+lsd.jxe original K1540 97e07b0f273055d783d3a403449ca3a371c1ba51
+lsd.sh older S1054 9aaa7de1aa26ed564b0af669056a96ffe3cf1bde
+lsd.sh older S1054 566146b55b8ef268ce294ed7dd8bbaf54f3cf1ea

@@ -1,0 +1,106 @@
+MIB1 HIGH CarPlay / Android Auto - everyday use. Keep this sheet.
+
+WHAT IT DOES
+  - With this card in the unit, the phone (CarPlay, or Android Auto) starts by
+    itself every time you start the car (about 30-60 s after the screen comes
+    up). Plug the dongle in once and leave it in.
+  - Card out = the car is completely stock.
+  - Safety: if the car's screen software does not come up properly twice in a
+    row, the next starts are stock until you run Install again. Holding the
+    power knob ~10 s always restarts the unit. Unlocking the car (the screen
+    wakes up and goes off again without the ignition) is NOT counted as a
+    failed start.
+  - Every drive writes a log folder on the card: mibcarplay/rides/ride_0001,
+    ride_0002, ... (the last 30 drives are kept).
+
+THE MENU (green engineering menu -> MIB1_HIGH_CarPlay_AndroidAuto)
+  Status                 what is installed, the settings, the last drive
+                         (length, restarts, phones, dongle temperature)
+  Compatibility check    reads the unit, changes nothing
+  Phone_Install          Install / Pause / Remove
+  Phone_Settings         Phones, steering-wheel buttons, voice/call volume
+  Phone_Diagnostics      collects the logs onto the card for a problem report
+  Phone_Advanced         test mode, test plans, software backup
+  Open the green menu, wait ~20 s on its first page (it reloads once), then
+  open the launcher. Every entry ends with a DONE line.
+
+INSTALL (once)
+  1. Delete your phone from the car's own Bluetooth (car: PHONE -> settings
+     -> Bluetooth -> paired devices).
+  2. Phone_Install -> "Install" -> wait for "=== RIDE MODE INSTALLED".
+  3. Restart the unit (hold the power knob ~10 s).
+  4. With the dongle in and the phone unlocked, CarPlay / Android Auto appears.
+
+START ON (Phone_Settings)
+  the screen used last     default: if you left the phone screen on when you
+                           parked, it comes back; else the car's screen stays
+  the phone screen         always the phone screen when it connects
+  the car's screen         never by itself (MENU tile / > held / MEDIA)
+  The phone now connects while the car's screen is still starting; its screen
+  appears ~5 s after the car's screen software is up.
+
+MUSIC
+  Choosing the radio (or another car source) pauses the phone. If the car only
+  interrupts the music (e.g. a traffic announcement), the phone is paused and
+  plays again afterwards. The steering-wheel track buttons go to the phone
+  only while its music plays or its screen is shown.
+
+MENU TILE (Phone_Settings)
+  The car's MirrorLink tile in the main MENU opens the phone screen. It shows
+  a phone picture and "CarPlay / Android Auto" (follows the Phones setting).
+  Only in memory while the card is in; "MENU tile: the car's own" switches it
+  back to MirrorLink's look from the next start.
+
+PHONES (Phone_Settings)
+  CarPlay + Android Auto   default: whichever phone connects
+  CarPlay only             an Android phone does not connect to the dongle
+  Android Auto only        an iPhone does not connect to the dongle
+  Used from the next start. Android Auto is NOT TESTED in a car yet: it needs
+  a laptop test with an Android phone first (wireless Android Auto, Android 11
+  or newer).
+
+BUTTONS (while the phone is connected; Phone_Settings to switch)
+  voice button (hold) = the phone's assistant (Siri) at once
+  PHONE = answers/ends a call, otherwise shows the phone screen
+  MEDIA = the phone screen
+  Without a phone connected, the buttons work as in a stock car.
+  While the phone screen is shown, touching it, the right knob and RADIO never
+  reach the car's screen hidden behind it (RADIO goes to the car's screen;
+  press it again there to change the band).
+
+PHONE OUT OF RANGE
+  If the phone leaves the car (you walk away with the engine running) and
+  comes back, CarPlay connects again by itself within about half a minute.
+  Pressing the CarPlay tile in MENU while no phone is connected makes the
+  dongle look for it at once.
+
+PICTURE (Phone_Settings -> Pictures per second)
+  20 per second (recommended): the car's decoder keeps up even with a moving
+  map. At 30 it falls behind with maps: the picture freezes for a moment or
+  shows an older screen (e.g. the previous song) while the sound goes on.
+  Every 10 s while the phone screen is shown the phone sends one fresh full
+  picture: a spot left over from an earlier screen goes within 10 s
+  (ride.conf VIDEO_REFRESH_S, 0 = off).
+
+REVERSING (rear camera)
+  The phone screen never covers the camera; if it was on screen it comes back
+  ~half a second after the camera closes. Music while parking: the car's own
+  setting - CAR -> Parking and manoeuvring -> lower entertainment volume.
+
+VOICE / CALL VOLUME
+  The assistant and calls use the car's voice channel, which has its own
+  volume: turn the volume knob WHILE the assistant talks. Still too quiet:
+  Phone_Settings -> "Voice assistant and call volume: louder".
+
+USB ERROR MESSAGES
+  Keep the card in the car. Without it nothing talks to the dongle and it
+  restarts every few seconds (the car shows a USB error each time). If the
+  phone program ever gives up during a drive, the card keeps the dongle quiet
+  until the next start (log: "dongle kept quiet (hold)").
+  The same while ride mode is paused (2 failed starts): no phone, but no USB
+  errors either; Install again to get the phone back.
+
+UNDO
+  - Phone_Install -> "Pause": no phone at start; the hook stays.
+  - Phone_Install -> "Remove": everything removed, the original start file back.
+  - Or just take the card out.

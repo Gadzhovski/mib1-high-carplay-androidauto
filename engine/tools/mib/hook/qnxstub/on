@@ -1,0 +1,3 @@
+#!/bin/sh
+# stand-in for "on -p 12 j9 ..." in lsd.sh: records the HMI command line
+echo "$*" > /tmp/cmd.txt

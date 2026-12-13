@@ -1,0 +1,6 @@
+#!/bin/sh
+# stand-in for mount: records the call; fails when /tmp/mount_fail exists,
+# hangs while /tmp/mount_hang exists (then fails)
+echo "$*" >> /tmp/mount.log
+while [ -f /tmp/mount_hang ]; do sleep 1; done
+[ ! -f /tmp/mount_fail ]

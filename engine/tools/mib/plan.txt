@@ -1,0 +1,90 @@
+# mibcarplay on-car test plan (run by steprun from the mibcarplay folder on SD).
+# Format: name timeout command...   |   name timeout !shell line   |   @env / @cd
+# MCP_LOG (absolute log dir) is exported by run_tests.sh. run_tests.sh gives
+# steprun a 25 min budget: steps are ordered by importance, and whatever does
+# not fit in the remaining time is shortened or skipped. Typical run ~10 min.
+# Everything is read-only except section 4 (display test switches the screen
+# context for ~15 s; press MENU or RADIO afterwards if the screen stays blank).
+
+@env LD_LIBRARY_PATH=/mnt/app/root/lib-target:/proc/boot:/lib:/usr/lib:/lib/dll:/mnt/app/armle/lib:/mnt/app/armle/usr/lib:/eso/lib
+@env NV_ENV_AVP_FILEPATH=/var/avp
+@env PATH=/proc/boot:/bin:/usr/bin:/sbin:/usr/sbin:/mnt/app/armle/bin:/mnt/app/armle/usr/bin:/mnt/app/armle/sbin:/mnt/app/armle/usr/sbin
+
+# --- 1. quick system information (~1 min) ------------------------------------
+s01_uname        10  uname -a
+s02_versions     10  !cat /mnt/app/version_info.txt /mnt/app/img_ver.txt /ifs/version_info.txt /etc/version/*.txt 2>&1
+s03_selftest     30  ./test_proto
+s04_pidin_args   20  pidin -f aN arg
+s05_pidin_mem    20  pidin -f aNm mem
+s06_meminfo      15  pidin info
+s07_hogs         20  hogs -i 3 -s 2
+s08_mounts       10  !mount; df -h
+
+# --- 2. hardware H.264 decoder (NVIDIA OpenMAX, bypasses the media player) ---
+# clips are 15-20 s; omxdec's own watchdog (-T) reports before the step timeout
+s40_omx_query    30  ./omxdec -q -T 25
+s41_omx_baseline 45  !./omxdec -T 40 -W 720 -H 480 -f 25 -k 5 -o $MCP_LOG/dump_baseline.yuv -n 3 h264/U01_ref_baseline_L30.h264
+s43_omx_high     45  !./omxdec -T 40 -W 800 -H 480 -f 30 -k 5 -o $MCP_LOG/dump_high.yuv -n 3 h264/U10_carplaylike_high_L30.h264
+s42_omx_main     45  !./omxdec -T 40 -W 720 -H 480 -f 25 -k 5 -o $MCP_LOG/dump_main.yuv -n 3 h264/U03_main_L30.h264
+# feature isolation (Tegra 2 limits: CABAC only without weighted prediction; High = 8x8 transform)
+s49a_omx_high_nowp      45 !./omxdec -T 40 -W 800 -H 480 -f 30 -k 5 -o $MCP_LOG/dump_high_nowp.yuv -n 3 h264/W10_high_noweightp.h264
+s49b_omx_high_nowp_ref1 45 ./omxdec -T 40 -W 800 -H 480 -f 30 -k 5 h264/W11_high_noweightp_ref1.h264
+# the same W10/W11 streams rewritten by src/h264wp.c (neutral explicit weighted prediction;
+# bit-identical pictures in FFmpeg) - does that avoid the Tegra decoder bug?
+s49e_omx_high_nowp_fixed      45 !./omxdec -T 40 -W 800 -H 480 -f 30 -k 5 -o $MCP_LOG/dump_high_nowp_fixed.yuv -n 3 h264/W10f_high_noweightp_h264wp.h264
+s49f_omx_high_nowp_ref1_fixed 45 ./omxdec -T 40 -W 800 -H 480 -f 30 -k 5 h264/W11f_high_noweightp_ref1_h264wp.h264
+s47_omx_paced    45  ./omxdec -T 40 -W 800 -H 480 -f 30 -p h264/U10_carplaylike_high_L30.h264
+
+# --- 3. display manager map (read-only) --------------------------------------
+s30_dm_contexts  15  /eso/bin/apps/DMRCClient -gcs
+s31_dm_displayables 15 /eso/bin/apps/DMRCClient -gd
+s32_dm_all_contexts 40 !for c in $(/eso/bin/apps/DMRCClient -gcs 2>/dev/null | awk '$1 ~ /^[0-9]+$/ && $2 ~ /^-?[0-9]+$/ {print $2}'); do echo "== context $c"; /eso/bin/apps/DMRCClient -gc $c; done
+s33_screenshot_hmi 20 !/eso/bin/apps/DMRCClient -ts "$MCP_LOG/shot_hmi.png"
+s34_slog_display 15  !sloginfo | grep -iE 'context|displayable|window|caption|layer|stream'
+
+# --- 4. display + touch test: colour bars ~25 s (touch them!), then s62 switches back --
+s60_disptest     60  !ksh ./dm_guard.sh && ./disptest -e -i 99 -t 25 -x "/eso/bin/apps/DMRCClient -dc 250 99" -x "/eso/bin/apps/DMRCClient -sc 250" -x "sleep 3" -x "/eso/bin/apps/DMRCClient -ts $MCP_LOG/shot_disptest.png" -X "/eso/bin/apps/DMRCClient -sc 0"
+s61_dm_after     15  /eso/bin/apps/DMRCClient -gcs
+s62_dm_restore   30  !ksh ./dm_restore.sh $MCP_LOG
+
+# --- 4b. full video path: HW decode -> GLES -> our window (about 1.5 min on screen) ---
+# CarPlay-like stream at 30 fps, then W10 (decoder bug) with the live h264wp fix, then 60 fps.
+# Run 4: "-sc 250" while 250 was already active crashed servicemgrmibhigh and the
+# watchdog reset the HMI (black screen). So every step starts from the HMI (dm_guard
+# checks it), switches to 250 once, switches back to 0 on exit (-X) and is checked after.
+s63_vidplay_u10  50  !ksh ./dm_guard.sh && ./vidplay -T 40 -k 5 -W 800 -H 480 -f 30 -x "/eso/bin/apps/DMRCClient -dc 250 99" -x "/eso/bin/apps/DMRCClient -sc 250" -x "/eso/bin/apps/DMRCClient -ts $MCP_LOG/shot_vidplay_u10.png" -X "/eso/bin/apps/DMRCClient -sc 0" h264/U10_carplaylike_high_L30.h264
+s63r_dm_restore  30  !ksh ./dm_restore.sh $MCP_LOG; ksh ./dm_guard.sh
+s64_vidplay_w10fix 50 !ksh ./dm_guard.sh && ./vidplay -T 40 -k 5 -w -W 800 -H 480 -f 30 -x "/eso/bin/apps/DMRCClient -sc 250" -x "/eso/bin/apps/DMRCClient -ts $MCP_LOG/shot_vidplay_w10fix.png" -X "/eso/bin/apps/DMRCClient -sc 0" h264/W10_high_noweightp.h264
+s64r_dm_restore  30  !ksh ./dm_restore.sh $MCP_LOG; ksh ./dm_guard.sh
+s65_vidplay_60fps 50 !ksh ./dm_guard.sh && ./vidplay -T 40 -k 5 -W 800 -H 480 -f 60 -x "/eso/bin/apps/DMRCClient -sc 250" -X "/eso/bin/apps/DMRCClient -sc 0" h264/V10_cplike_high_L30_60fps.h264
+s66_dm_restore   30  !ksh ./dm_restore.sh $MCP_LOG; ksh ./dm_guard.sh
+s67_slog_display 15  !sloginfo | grep -iE 'fault|RESET|servicemgr|window|context|displaymanager' | tail -60
+
+# --- 4c. audio: done in run 3 (ann1/ann2 open but silent, mpl1 busy, mic all zeros:
+# routing needs a DSIAudioManagement connection request) - no steps now
+# --- 5. software decode fallback (FFmpeg, no NEON) ---------------------------
+s51_sw_high_2t   75  ./swdec -T 70 -j 2 -k 5 h264/U10_carplaylike_high_L30.h264
+s52_sw_paced     45  ./swdec -T 40 -j 2 -p -f 30 h264/U10_carplaylike_high_L30.h264
+
+# --- 6. USB --------------------------------------------------------------------
+s20_usbprobe     30  ./usbprobe -a -t 3
+s21_usb_raw      20  !usb -vvv -n /dev/io-usb/io-usb; usb -vvv -n /dev/io-usb/io-usb1
+
+# --- 7. HMI services / MirrorLink (DSI) - read-only ----------------------------
+s80_dsi_procs    15  !pidin -f aN arg | grep -iE 'broker|dsi|mirror|tml|vnc|ncm|upnp|lsd|j9'
+s81_dsi_nodes    20  !ls -la /dev /dev/shmem /srv /var /tmp 2>&1; ls -la /dev/name/local /dev/name/global 2>&1
+s82_lsd_files    30  !ls -lR /mnt/app/eso/hmi/lsd 2>&1 | head -3000; for f in /mnt/app/eso/hmi/lsd/*.properties /mnt/app/eso/hmi/lsd/*.cfg /mnt/app/eso/hmi/lsd/*.txt /mnt/app/eso/hmi/lsd/config/target/*; do echo "=== $f"; cat "$f"; done 2>&1 | head -6000
+s83_etc_copy     30  !mkdir -p $MCP_LOG/etc && cp -r /etc/. $MCP_LOG/etc/ 2>&1 | head -50; ls -lR /etc | head -1000
+s84_listing      60  !ls -lR /mnt/app /proc/boot /ifs /eso > $MCP_LOG/app_listing.txt 2>&1; wc -l $MCP_LOG/app_listing.txt
+s84b_mmx_libs     40  !mkdir -p $MCP_LOG/mmx_lib && cp /proc/boot/*.so* /lib/*.so* /usr/lib/*.so* $MCP_LOG/mmx_lib/ 2>&1 | head -20; ls $MCP_LOG/mmx_lib | wc -l
+
+# --- 7b. RCC (the other processor: touch, keys, audio management) - read-only ---
+s85_rcc_procs    20  !pidin -n rcc -f aN arg
+s86_rcc_dev      20  !ls -l /net/rcc/dev /net/rcc/dev/* 2>&1 | head -800
+s87_rcc_etc      40  !mkdir -p $MCP_LOG/rcc_etc && cp -r /net/rcc/etc/. $MCP_LOG/rcc_etc/ 2>&1 | head -30; ls -lR /net/rcc/etc | head -600
+s88_rcc_slog     30  !echo '== on -n rcc'; on -n rcc sloginfo 2>&1 | tail -600; echo '== file'; sloginfo /net/rcc/dev/slog 2>&1 | tail -600
+s89_rcc_info     15  !on -f rcc pidin info; on -f rcc uname -a
+
+# --- 8. dongle (only does something if the CarPlay dongle is plugged in) -----
+s70_dongle       120 !./cpdongle -w 10 -t 90 -o "$MCP_LOG/dongle_capture"
+

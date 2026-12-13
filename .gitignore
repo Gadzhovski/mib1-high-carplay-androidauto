@@ -1,0 +1,38 @@
+# build output (make), Python caches
+build/
+__pycache__/
+*.pyc
+
+# Never in this repository: firmware, unit backups, drive logs. They live
+# next to it in ../private/ (see CONTRIBUTING.md). Should a copy ever end up
+# inside the repository, it is ignored here too. The engine has its own
+# .gitignore (engine/.gitignore).
+private/
+unit_backup/
+unit_appimg/
+car_results/
+dongle_tests/
+*.ifs
+*.img
+*.jxe
+*-GEM.jar
+lsd.sh.orig
+lsd.sh.patched*
+diagnostics/
+check_report.txt
+rides/
+results_*/
+
+# secrets and local settings
+.env
+*.pem
+*.key
+.claude/settings.local.json
+
+# editors and systems
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db

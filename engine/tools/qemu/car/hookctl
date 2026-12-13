@@ -1,0 +1,30 @@
+#!/bin/sh
+# Rehearsal stand-in for hookctl (the HMI hook is only in the car): answers like
+# the hook did in runs 5-10 - AM_REQ L -> EV AM_START L, AM_FADE L ->
+# EV AM_FADEDIN L, AM_REL L -> EV AM_STOP L - and waits -w seconds.
+w=0; e=""
+while [ $# -gt 0 ]; do
+    case "$1" in
+    -w) w=$2; shift 2 ;;
+    -e) e=$2; shift 2 ;;
+    *) break ;;
+    esac
+done
+echo "HELLO mibcp 1"
+for c in "$@"; do
+    echo "> $c"
+    set -- $c
+    case "$1" in
+    PING) echo "OK PONG" ;;
+    STATE) echo "OK mirrorlink off" ;;
+    AM_REQ) echo "OK"; echo "EV AM_START $2 1" ;;
+    AM_FADE) echo "EV AM_FADEDIN $2 1"; echo "OK" ;;
+    AM_REL) echo "OK"; echo "EV AM_STOP $2 1" ;;
+    CLUSTER_PROBE) echo "OK 0" ;;
+    CL_SONG|CL_CLEAR) echo "OK" ;;
+    *) echo "OK" ;;
+    esac
+done
+[ -n "$e" ] && echo "RESULT got \"$e\""
+[ -z "$e" ] && [ "$w" -gt 0 ] && sleep "$w"
+exit 0

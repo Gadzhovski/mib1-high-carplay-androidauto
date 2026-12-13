@@ -1,0 +1,10 @@
+#!/bin/sh
+# Rehearsal stand-in for /eso/bin/apps/DMRCClient: -ts writes a screenshot of
+# the size the green GEM menu had in run 10 (4956 bytes; black = ~2600),
+# -gcs lists the contexts, -dc/-sc succeed (logged to /tmp/dmrc.log).
+echo "$*" >> /tmp/dmrc.log
+case "$1" in
+-ts) i=0; : > "$2"; while [ $i -lt 62 ]; do echo "................................................................................" >> "$2"; i=$((i + 1)); done ;;
+-gcs) echo "Contexts List:"; echo "	0 		0"; echo "	1 		1"; echo "	2 		2" ;;
+esac
+exit 0

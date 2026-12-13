@@ -1,0 +1,67 @@
+MIB1 HIGH CarPlay / Android Auto - START HERE
+
+Wireless Apple CarPlay (and Android Auto, not yet tested with a phone) on a
+Volkswagen / Skoda MIB1 High head unit, with a Carlinkit CPC200-CCPA dongle.
+Everything runs from this SD card. Card out = the car is completely stock.
+
+WHAT YOU NEED
+  1. A MIB1 High unit (VW Discover Pro, Skoda Columbus - 8" screen, SD slots).
+  2. The unit opened once with M.I.B. (More Incredible Bash):
+     github.com/Mr-MIBonk/M.I.B._More-Incredible-Bash
+     Follow its guide once. It opens the unit and adds the SD-card menu link,
+     so this launcher can appear. That is the only step touching the unit's
+     firmware. After it, you never need M.I.B. again for CarPlay. Already have
+     M.I.B. (or a similar toolbox)? You are set.
+  3. A Carlinkit CPC200-CCPA wireless dongle in the car's USB port. Pair your
+     iPhone with it once (Bluetooth "AutoKit-...").
+  4. An SD card (FAT32, any size from 1 GB).
+
+PUT IT ON THE CARD
+  Copy everything in this folder onto the EMPTY SD card (keep the folders:
+  esd, MIB1_HIGH_CarPlay_AndroidAuto, mibcarplay). Put the card in slot SD1.
+
+FIRST TIME IN THE CAR (engine running or a charger connected)
+  1. Hold the MENU button about 10 s: the green menu opens. Wait ~5 s before
+     touching anything: it keeps loading and then jumps back to its first
+     page once (the car's green menu does that). If it throws you out, just
+     open our entry again.
+  2. Open "mib1_high_carplay_androidauto" -> "Compatibility check".
+       COMPATIBLE            your software was tested in a car: go on.
+       PROBABLY COMPATIBLE   checked, not yet driven: you may go on (please
+                             send the report afterwards, see below).
+       NOT SUPPORTED         stop here. Nothing was changed. Send the report.
+  3. "phone_install" -> "Install". Wait for "RIDE MODE INSTALLED".
+  4. Restart the unit: hold the power knob about 10 s.
+  5. With the phone unlocked, CarPlay appears about half a minute after the
+     car's screen. The CarPlay tile in MENU opens it any time.
+
+EVERY DAY
+  Nothing to do: keep the card and the dongle in. Read mibcarplay/RIDE.txt
+  for the buttons, settings and what to do if something looks wrong.
+
+UNDO
+  Card out = stock. To remove it completely: green menu -> phone_install ->
+  "Remove", then restart. The unit's original start file comes back.
+
+SAFETY
+  - The only change on the unit is one start file of the screen software;
+    the unit's own original is kept, and Remove puts it back. Install works
+    only on software versions it knows by fingerprint - anything else is
+    refused and nothing is changed.
+  - If the screen software does not come up twice in a row, the next starts
+    are stock until you install again. Holding the power knob ~10 s always
+    restarts the unit.
+  - Use at your own risk.
+
+LICENSE
+  Free software under the GNU General Public License v3 (LICENSE.txt), with
+  no warranty. Source code, downloads and help:
+  github.com/Gadzhovski/mib1-high-carplay-androidauto
+
+A PROBLEM OR AN UNSUPPORTED UNIT
+  Green menu -> phone_diagnostics -> "Collect diagnostics". It writes a
+  folder onto the card (MIB1_HIGH_CarPlay_AndroidAuto/diagnostics/...) and
+  the check report (check_report.txt). Attach them to an issue on
+  github.com/Gadzhovski/mib1-high-carplay-androidauto/issues. The
+  reports contain no passwords; they may contain your phone's name - look
+  before you send.

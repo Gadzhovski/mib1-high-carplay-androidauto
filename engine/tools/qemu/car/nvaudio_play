@@ -1,0 +1,5 @@
+#!/bin/sh
+# Rehearsal stand-in for NVIDIA's /armle/sbin/nvaudio_play: "plays" for 2 s.
+echo "Using device name $2"
+sleep 2
+exit 0

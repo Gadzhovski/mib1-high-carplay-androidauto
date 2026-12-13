@@ -1,0 +1,66 @@
+# mibcarplay test plan for a unit with the HMI hook installed (hook/install.sh,
+# then restart). Started from GEM: mibcarplay -> "Hook: test".
+# Format as plan.txt. hookctl talks to the hook inside the HMI (127.0.0.1:7655).
+# Rehearsed first on QNX under QEMU: make car-rehearsal (the dongle there is a
+# stand-in libusbdi replaying a real recorded session of the owner's dongle).
+#
+# Run 23 (results folder results_23).
+# Run 22: no crash in 8 min, zero-copy used (address space flat, 229 ms), but
+# the picture upside down (the 2D engine writes EGL images bottom-up -> the
+# RGB shader reads v flipped; checks now read a row off the middle). Siri
+# answered but was muted: the voice key also starts the car's own voice
+# control, which took 112/113 and stopped them after 2.5 s -> labels the car
+# stops while Siri/a call still uses them are asked for again. MEDIA (the
+# iPhone's Bluetooth audio) left the car's a2dp_player on the music mixer ->
+# CarPlay music silent: after 2 failures that player is stopped (only). /tmp
+# holds no folders: -K /tmp. Cluster: the hook logs the BAP units and the
+# stages' datapool readers ("CLUSTER" lines, 90 s after start + ~2 and ~5 min
+# into CarPlay, read only); carplayd logs the phone's song/route data
+# (DashboardInfo 5) and sends the song (Latin, CL_SONG) while CarPlay music
+# is the car's source: the hook hands it to the HMI's AudioSD
+# CurrentStationInfo stage as for USB music (types 72/73/74).
+# Run 22 (results folder results_22).
+# Run 20 (results_21): carplayd crashed again after 215 s. Cause found (core +
+# Ghidra): libnvomx's copy into our buffer maps each picture's 3 planes and
+# never unmaps them (~9 MB/s of address space); zero-copy never ran because
+# the window was closed when the decoder set up (no GL context -> texture 0,
+# eglCreateImageKHR 0x300C). Now: the context stays current on a 16x16
+# pbuffer (or zero-copy waits for the window); the address space is logged
+# ("stats: address space"), carplayd stops cleanly if it ever grows by 1.1 GB.
+# Siri listened ~8 s and never answered: -K records what the mic sent and what
+# the phone sent back (RAM, copied to voice/), audio commands named + timed.
+# Run 19: MENU tile, steering keys, touch (44 ms steps, none bunched), picture
+# fine; the knob reached CarPlay (187 steps). carplayd CRASHED after 214 s
+# (SIGSEGV in memcpy, an NVIDIA thread, ip 0x105b140) - run 18 the same at
+# 283 s: the knob "stopped" because CarPlay was gone. h04: zero-copy works
+# on the real driver (the same picture, 26 vs 23 fps, 373 vs 449 ms).
+# Now: carplayd draws zero-copy (decoder -> EGL image textures, logged:
+# "zero-copy:" lines, stats, picture checks; refused -> the copy path);
+# h05 copies the unit's carplayd crash dumps (the call chain of the crash);
+# knob commands logged. h03/h04 done in run 19: dropped.
+
+@env LD_LIBRARY_PATH=/mnt/app/root/lib-target:/proc/boot:/lib:/usr/lib:/lib/dll:/mnt/app/armle/lib:/mnt/app/armle/usr/lib:/eso/lib
+@env NV_ENV_AVP_FILEPATH=/var/avp
+@env PATH=/proc/boot:/bin:/usr/bin:/sbin:/usr/sbin:/mnt/app/armle/bin:/mnt/app/armle/usr/bin:/mnt/app/armle/sbin:/mnt/app/armle/usr/sbin
+
+# --- 0. hook ---------------------------------------------------------------
+@do The test now shows its own instruction screen on the car's|display. Read it, press OK on the steering wheel to start.
+h00_hook_armed   10  !cat /tmp/mibcp_boot || echo "hook NOT used at this start (Hook: install, then restart)"
+# the unit's crash dumps of carplayd (runs 18/19 crashed in memcpy in an NVIDIA
+# thread): copied before anything can crash again (read only; uninstall
+# removes them from the unit once the card has identical copies)
+h05_cores        60  !mkdir -p $MCP_LOG/cores; ls -l /mnt/ota/system/core/ 2>&1 | grep -i carplayd; for f in /mnt/ota/system/core/carplayd*; do [ -f "$f" ] && cp "$f" $MCP_LOG/cores/ && echo "copied $f"; done; pidin -p dumper arg 2>&1 | tail -2; true
+h01_hook_ping    15  ./hookctl PING STATE
+h02_iomedia      15  !ls -lR /dev/io-media > $MCP_LOG/iomedia_tree.txt 2>&1; ls /dev/io-media/graphs/trackplayer; grep -E "ATTACH|VS_" /tmp/mibcp.log | tail -8
+
+# --- 1. REAL CarPlay --------------------------------------------------------------
+@do TEST 1 (see the screen): REAL CarPlay with the dongle (8 min).
+h10_wait_ok      210 !ksh ./screen.sh show h264/instr_t1_wait.h264; ./hookctl -w 180 -e "EV KP_KEY 4 40 1" STATE > /dev/null 2>&1; ksh ./screen.sh off; ksh hook/audio_test.sh 117 ann1 1 > /dev/null 2>&1; ./usbprobe > $MCP_LOG/usb_before.txt 2>&1; grep -c 1314 $MCP_LOG/usb_before.txt; true
+h11_carplay      660 !ksh ./dm_guard.sh && { (pidin info > /tmp/mem_c0.txt 2>&1; pidin times > /tmp/times_c1.txt 2>&1; sleep 60; pidin times > /tmp/times_c2.txt 2>&1; pidin > /tmp/pidin_c.txt 2>&1; pidin info > /tmp/mem_c1.txt 2>&1; pidin -p carplayd mem > /tmp/mem_cp.txt 2>&1; sleep 60; ./hookctl CLUSTER_PROBE > /tmp/cluster_probe.txt 2>&1; sleep 180; ./hookctl CLUSTER_PROBE > /tmp/cluster_probe2.txt 2>&1) & rm -f /tmp/mcp_mic_* /tmp/mcp_voice_*; ./carplayd -o 250 -w 1000 -t 600 -s 15 -R /tmp/mcp_raw.bin -K /tmp; }; ksh ./back_to_car.sh; cp /tmp/mcp_raw.bin /tmp/times_c1.txt /tmp/times_c2.txt /tmp/pidin_c.txt /tmp/mem_c0.txt /tmp/mem_c1.txt /tmp/mem_cp.txt /tmp/cluster_probe.txt /tmp/cluster_probe2.txt $MCP_LOG/ 2>/dev/null; mkdir -p $MCP_LOG/voice; cp /tmp/mcp_mic_* /tmp/mcp_voice_* $MCP_LOG/voice/ 2>/dev/null; rm -f /tmp/mcp_mic_* /tmp/mcp_voice_*; ls -l $MCP_LOG/voice; ls /dev/io-media/graphs/trackplayer; true
+h12_log          20  !cp /tmp/mibcp.log $MCP_LOG/hook_log_1.txt; ./usbprobe > $MCP_LOG/usb_after.txt 2>&1; sloginfo 2>/dev/null | grep -iE "io-media|usb|devb|mibcp|carplayd" | tail -20
+h13_done         45  !ksh ./screen.sh show h264/instr_done.h264 25; sleep 27; ksh ./screen.sh off
+
+# --- 2. collect (runs on its own) ---------------------------------------------
+h90_hook_log     15  !cp /tmp/mibcp.log $MCP_LOG/hook_log_end.txt; grep -E "ERROR|VS_" /tmp/mibcp.log | tail -20
+h91_slog         15  !sloginfo > $MCP_LOG/slog.txt 2>&1; grep -iE 'mibcp|fault|RESET|servicemgr|exception|carplayd|SIGSEGV|display|io-media|usb' $MCP_LOG/slog.txt | tail -40
+h92_cores        60  !mkdir -p $MCP_LOG/cores_end; for f in /mnt/ota/system/core/carplayd* /HBpersistence/core/*carplayd* /tmp/*carplayd*core*; do [ -f "$f" ] && cp "$f" $MCP_LOG/cores_end/ && echo "copied $f"; done; true

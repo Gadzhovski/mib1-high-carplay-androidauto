@@ -1,0 +1,3 @@
+#!/bin/sh
+# Rehearsal stand-in: dm_guard.sh checks that the car's service manager runs.
+while :; do sleep 60; done

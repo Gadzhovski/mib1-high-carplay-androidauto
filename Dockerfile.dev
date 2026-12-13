@@ -1,0 +1,68 @@
+# Dockerfile.dev - the complete test environment, the same on Windows, Mac and
+# Linux: the QNX compiler, real QNX in QEMU, Java, Python, ffmpeg and the
+# M.I.B. menu file, every version pinned to the ones the tests passed with.
+# Don't build it by hand - the Makefile passes the pinned sources:
+#
+#   make dev-image    once (the first time about an hour: builds the QNX compiler)
+#   make dev-quick    the fast tests, while you work
+#   make dev-check    every test you can run, before a pull request
+#
+# How it is made: the QNX compiler image (built by make dev-image from the
+# public qnx65-armv7-toolchain project, pinned commit) is copied into a current
+# Debian, whose QEMU is new enough for the emulator tests. The compiler keeps
+# its own environment (it brings its own make, as, ksh): run QNX commands
+# through the `qnx` wrapper below; the Makefiles do that when QNX_DIRECT=1.
+
+ARG TOOLCHAIN_IMAGE=qnx65-armv7-toolchain:8.5
+FROM ${TOOLCHAIN_IMAGE} AS qnx
+
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+ARG IMAGEIO_FFMPEG=0.7.0
+ARG MIB_ESD_SHA256=78dd498f789ece7b08705f8aed73d122733a3c153b9f53b6f3ae92d996725b6c
+
+# PC tools, QEMU, and what the QNX host programs link (32-bit x86 binutils,
+# gmp/mpfr/mpc for GCC) - the same list as the toolchain image's
+RUN dpkg --add-architecture i386 && apt-get update && apt-get install -y --no-install-recommends \
+        build-essential make python3 python3-venv python3-pil default-jdk-headless zip unzip git ca-certificates \
+        libusb-1.0-0 libx11-dev fonts-dejavu-core qemu-system-arm ipxe-qemu procps file \
+        libc6:i386 libstdc++6:i386 zlib1g:i386 libgmp10 libmpfr6 libmpc3 \
+    && rm -rf /var/lib/apt/lists/*
+
+# the QNX compiler and SDK, exactly as in the toolchain image
+COPY --from=qnx /opt/qnx650 /opt/qnx650
+COPY --from=qnx /opt/tools /opt/tools
+COPY --from=qnx /opt/qnx-cross /opt/qnx-cross
+# `qnx CMD...` runs CMD in the toolchain image's environment (its entrypoint's PATH)
+RUN printf '%s\n' '#!/bin/sh' \
+        '# qnx CMD... - run CMD with the QNX toolchain environment (as in qnx65-armv7-toolchain)' \
+        'export QNX_HOST=/opt/qnx650/host/linux/x86 QNX_TARGET=/opt/qnx650/target/qnx6 QNX_CONFIGURATION=/opt/qnx650/etc/qnx' \
+        'export PATH=/opt/tools/qcc/bin:/opt/tools/gas-compat/bin:/opt/qnx650/host/linux/x86/usr/bin:/usr/local/bin:/usr/bin:/bin' \
+        'export LD_LIBRARY_PATH=/opt/qnx650/host/linux/x86/usr/lib' \
+        'exec "$@"' > /usr/local/bin/qnx \
+    && chmod 755 /usr/local/bin/qnx \
+    && qnx arm-unknown-nto-qnx6.5.0eabi-gcc --version | head -1
+
+# the toolchain project's QEMU boot files (same pinned commit) and its SDK
+# headers (the same files as /opt/qnx650): what TOOLCHAIN points to
+COPY --from=toolchain-src tests/qemu /opt/qnx65-armv7-toolchain/tests/qemu
+RUN ln -s /opt/qnx650 /opt/qnx65-armv7-toolchain/sdp
+
+# M.I.B.'s green-menu file (the only M.I.B. file the SD card build uses), checked
+COPY --from=mib esd/Launcher-MHIG-sda0.esd /opt/mib/esd/Launcher-MHIG-sda0.esd
+RUN echo "$MIB_ESD_SHA256  /opt/mib/esd/Launcher-MHIG-sda0.esd" | sha256sum -c -
+
+# ffmpeg for the test videos, the version the tests passed with
+RUN python3 -m venv /opt/venv && /opt/venv/bin/pip install -q --no-cache-dir "imageio-ffmpeg==$IMAGEIO_FFMPEG" \
+    && /opt/venv/bin/python -c "import imageio_ffmpeg; imageio_ffmpeg.get_ffmpeg_exe()"
+
+# where the Makefiles find all of the above
+ENV QNX_DIRECT=1 \
+    TOOLCHAIN=/opt/qnx65-armv7-toolchain \
+    MIB=/opt/mib \
+    FFMPEG_PY=/opt/venv/bin/python \
+    HOME=/tmp
+WORKDIR /work/repo
+CMD ["make", "check"]
+# the recipe it was built from: make dev-* stops when Dockerfile.dev changed since
+ARG RECIPE=unknown
+LABEL mibcp.recipe=$RECIPE

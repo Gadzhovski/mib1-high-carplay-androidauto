@@ -1,0 +1,16 @@
+# build output and local tools (rebuilt by make; .venv holds the bundled ffmpeg)
+.venv/
+build/
+java/build/
+__pycache__/
+*.pyc
+
+# FFmpeg source and its QNX build (106 MB, only for target/swdec, the optional
+# software-decoder benchmark): put ffmpeg-4.4.5.tar.xz from ffmpeg.org into
+# third_party/ffmpeg/, unpack it there, run tools/build_ffmpeg_qnx.sh
+third_party/ffmpeg/
+
+# our earlier patched start files: Volkswagen's lsd.sh plus our block - never
+# published (their fingerprints are in tools/mib/hook/known_firmwares.txt, so
+# Install still recognises them); the tests use them when they are here
+tools/mib/hook/known/

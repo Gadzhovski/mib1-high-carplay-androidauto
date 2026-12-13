@@ -1,0 +1,103 @@
+== green_menu_1_car.png 
+  link: configsets
+  link: mmx
+  link: version
+  link: debugging
+  link: rcc
+> link: mib1_high_carplay_androidauto
+== green_menu_2_launcher.png /mib1_high_carplay_androidauto
+  up: ...
+  text: MIB1 HIGH CarPlay / Android Auto - v0.3.0
+  text: Wireless CarPlay and Android Auto for VW MIB1 High
+  text: Needs a Carlinkit CPC200-CCPA dongle in the car's USB port
+  text: ____________________________________________________________
+  button: Status - what is installed, settings, last drive
+  button: Compatibility check - read-only, ~10 s
+  text: ____________________________________________________________
+  text: Do not press Back or pull the card while an entry runs
+> link: phone_install
+  link: phone_settings
+  link: phone_diagnostics
+  link: phone_advanced
+== green_menu_3_check.png /mib1_high_carplay_androidauto
+     [  OK  ]  original of S1054 - can be installed
+  
+     Step 3 of 5  -  60%   |   Picture and sound
+    ------------------------------------------------------------------------------------------------
+     [  OK  ]  video decoder (NVIDIA)
+     [  OK  ]  graphics (EGL)
+     [  OK  ]  graphics (OpenGL ES 2)
+     [  OK  ]  screen switching
+     [  OK  ]  sound channels and microphone
+     [  OK  ]  music path (stereo)
+  
+     Step 4 of 5  -  80%   |   SD card
+    ------------------------------------------------------------------------------------------------
+     [  OK  ]  all files on the card (v0.3.0)
+     [  OK  ]  free space 29296 MB
+  
+     Step 5 of 5  -  100%   |   Dongle
+    ------------------------------------------------------------------------------------------------
+     [  OK  ]  Carlinkit CPC200-CCPA connected
+  
+    ========================================================
+     RESULT: COMPATIBLE - ready for CarPlay / Android Auto
+    ========================================================
+               report saved on the card: check_report.txt
+== green_menu_4_install.png /mib1_high_carplay_androidauto/phone_install
+  up: ...
+  text: Starts with the car while this card is in.
+  text: Card out = the car is completely stock.
+  text: ____________________________________________________________
+> button: Install - then restart the unit
+  button: Pause - hook stays, the car starts stock
+  button: Remove - the unit exactly as before
+  text: ____________________________________________________________
+  text: Restart = hold the power knob for about 10 seconds
+== green_menu_5_installed.png /mib1_high_carplay_androidauto/phone_install
+    ========================================================
+     Install
+     MIB1 HIGH CarPlay / Android Auto  v0.3.0
+    ========================================================
+  
+     Step 1 of 2  -  50%   |   Checking the unit
+    ------------------------------------------------------------------------------------------------
+     [  OK  ]  the unit is compatible
+  
+     Step 2 of 2  -  100%   |   Installing
+    ------------------------------------------------------------------------------------------------
+  phone hook: install
+  lsd.sh is the known original of S1054: OK
+  software S1054 (MHIG_EU_VW_S1054, H15.17.601): tested in a car
+  hook files copied and verified
+  ride mode: the hook at every start while the card is in
+  lsd.sh patched (original kept as lsd.sh.mibcp_orig)
+  === RIDE MODE INSTALLED - restart: power knob ~10 s ===
+  From now on the phone starts with the car while the card is in.
+  Card out = stock car. Undo: Pause, or Remove.
+  
+    ========================================================
+     DONE - restart the unit (hold the power knob ~10 s)
+    ========================================================
+== green_menu_6_remove.png /mib1_high_carplay_androidauto/phone_install
+  up: ...
+  text: Starts with the car while this card is in.
+  text: Card out = the car is completely stock.
+  text: ____________________________________________________________
+  button: Install - then restart the unit
+  button: Pause - hook stays, the car starts stock
+> button: Remove - the unit exactly as before
+  text: ____________________________________________________________
+  text: Restart = hold the power knob for about 10 seconds
+== green_menu_7_removed.png /mib1_high_carplay_androidauto/phone_install
+    ========================================================
+     Remove
+     MIB1 HIGH CarPlay / Android Auto  v0.3.0
+    ========================================================
+  phone hook: remove
+  original lsd.sh restored (the kept original)
+  === UNINSTALLED - restart: power knob ~10 s ===
+  
+    ========================================================
+     DONE - restart: the unit is exactly as before
+    ========================================================
