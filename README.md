@@ -9,6 +9,8 @@
 (VW Discover Pro, Škoda Columbus), with a **Carlinkit CPC200-CCPA** dongle in
 the car's USB port. Android Auto is built too, but not yet tested with a phone.
 
+**🌐 Website and download: [gadzhovski.github.io/mib1-high-carplay-androidauto](https://gadzhovski.github.io/mib1-high-carplay-androidauto/)**
+
 <p align="center">
   <img src="docs/images/carplay.jpg" alt="Wireless CarPlay on the 8-inch screen of a VW Golf 7 with MIB1 High" width="720">
   <br><sub>A Golf 7 (MIB1 High, software S1054) running CarPlay from the SD card.</sub>
